@@ -1,27 +1,30 @@
-name: Makefile CI
+name: Build ZakaNoKey
 
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
 
     steps:
     - uses: actions/checkout@v4
 
-    - name: configure
-      run: ./configure
+    - name: Setup Theos
+      run: |
+        export THEOS=$HOME/theos
+        git clone --depth=1 https://github.com/theos/theos.git $THEOS
+        echo "THEOS=$THEOS" >> $GITHUB_ENV
 
-    - name: Install dependencies
-      run: make
+    - name: Build dylib
+      run: |
+        make clean
+        make FINALPACKAGE=1
 
-    - name: Run check
-      run: make check
-
-    - name: Run distcheck
-      run: make distcheck
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ZakaNoKey
+        path: .theos/obj/ZakaNoKey.dylib
